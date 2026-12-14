@@ -1,0 +1,6 @@
+# Tested with Python 3.13 (Python 3.11 or newer is needed: the config is read with tomllib).
+# These are the versions the paper's runs used; other recent versions should also work.
+numpy==2.3.2
+scipy==1.16.1
+scikit-learn==1.7.2
+matplotlib==3.10.6

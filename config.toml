@@ -1,0 +1,311 @@
+# Settings of the paper's experiments: D-DP-PM, the decentralized differentially private power method.
+# Every value below is the one the paper's runs used. Each expN.py reads [common], [ddppm] and its own [expN].
+# Seed ranges are inclusive: [1000, 1019] means the seeds 1000, 1001, ..., 1019.
+
+[common]
+agents = 4                 # m, each holding one block of rows
+topology = "ring"
+consensus_steps = 30       # c: rounds of averaging per power iteration
+split_seed = 1406          # rows go to the agents by np.random.RandomState(1406).permutation, for every dataset
+
+[ddppm]
+final_drop = 0.03     # the last update's noise std times 0.03
+front_offset = 0.2    # front(k=x) and boost(k=x,c=y) decay as ((lambda_2 - 0.2) / lambda_1)^(x t)
+# Each D-DP-PM setting in the experiments below has:
+#   ridge          w: each agent appends sqrt(w) I_d public rows to its block; alpha, sigma_q and the schedule are
+#                  computed from the augmented rows (the target eigenvector does not move)
+#   schedule       the update noise variances: cor(off=x) = ((lambda_2 + x) / lambda_1)^(2t), Corollary 1's decay;
+#                  boost(k=x,c=y) = front(k=x) with the last noisy message's variance times y
+#   alpha_mult     alpha = alpha_mult / (lambda_1 + 1e-3)
+#   sigma_q_mult   sigma_q = sigma_q_mult / sqrt(n), the std of q^(0)
+#   T              power iterations (T - 1 messages per agent)
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Experiment 1 = Fig. 2: the error of the first eigenvector against epsilon, every method at delta <= delta_cap.
+#   LDP                Gaussian noise on every entry of X (the analytic Gaussian mechanism, sensitivity 1), then SVD.
+#   D-DP-PM            noise on each update; its delta is the audit's worst over pair_seeds x reported_draws.
+#   LDP-PM             noise on each message; psi = psi_cert(T) * psi_grid_factor^psi_steps; its delta is its
+#                      per-pair bound, the worst over pair_seeds x reported_draws.
+#   LDP-PM (certified) the same method at psi = psi_cert(T), its RDP certificate.
+# The error is the sine of the angle to the true top left singular vector, averaged over the reported draws.
+# ---------------------------------------------------------------------------------------------------------------------
+[exp1]
+epsilons = [1, 2, 5, 10, 20, 40, 100]
+delta_cap = 1e-5
+reported_draws = [1000, 1019]     # noise seeds of the reported errors and of the audits
+pair_seeds = [0, 19]              # the adjacent pairs (X, X') the audits use
+legend_on = "diabetes"            # the paper draws the legend on panel (a) only
+
+[exp1.ldppm]
+psi_grid_factor = 0.95
+
+[exp1.datasets.diabetes]
+title = "Diabetes"
+panel = "a"
+file = "diabetes"
+
+[[exp1.datasets.diabetes.points]]
+eps = 1
+ddppm = { ridge = 9, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 6 }
+ldppm = { T = 3, psi_steps = 24 }
+ldppm_certified = { T = 13 }
+
+[[exp1.datasets.diabetes.points]]
+eps = 2
+ddppm = { ridge = 0.9, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 8, T = 4 }
+ldppm = { T = 4, psi_steps = 22 }
+ldppm_certified = { T = 13 }
+
+[[exp1.datasets.diabetes.points]]
+eps = 5
+ddppm = { ridge = 0.9, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 8, T = 5 }
+ldppm = { T = 6, psi_steps = 20 }
+ldppm_certified = { T = 4 }
+
+[[exp1.datasets.diabetes.points]]
+eps = 10
+ddppm = { ridge = 0.9, schedule = "boost(k=2,c=3)", alpha_mult = 1, sigma_q_mult = 1, T = 6 }
+ldppm = { T = 6, psi_steps = 19 }
+ldppm_certified = { T = 6 }
+
+[[exp1.datasets.diabetes.points]]
+eps = 20
+ddppm = { ridge = 0.9, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 8, T = 6 }
+ldppm = { T = 6, psi_steps = 18 }
+ldppm_certified = { T = 7 }
+
+[[exp1.datasets.diabetes.points]]
+eps = 40
+ddppm = { ridge = 0.9, schedule = "boost(k=2,c=3)", alpha_mult = 1, sigma_q_mult = 1, T = 7 }
+ldppm = { T = 8, psi_steps = 17 }
+ldppm_certified = { T = 6 }
+
+[[exp1.datasets.diabetes.points]]
+eps = 100
+ddppm = { ridge = 0.9, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 4, T = 7 }
+ldppm = { T = 8, psi_steps = 17 }
+ldppm_certified = { T = 8 }
+
+[exp1.datasets.breast_cancer]
+title = "Breast Cancer"
+panel = "b"
+file = "breast_cancer"
+
+[[exp1.datasets.breast_cancer.points]]
+eps = 1
+ddppm = { ridge = 4, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 3 }
+ldppm = { T = 19, psi_steps = 26 }
+ldppm_certified = { T = 19 }
+
+[[exp1.datasets.breast_cancer.points]]
+eps = 2
+ddppm = { ridge = 4, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 5 }
+ldppm = { T = 19, psi_steps = 25 }
+ldppm_certified = { T = 19 }
+
+[[exp1.datasets.breast_cancer.points]]
+eps = 5
+ddppm = { ridge = 2, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 6 }
+ldppm = { T = 4, psi_steps = 25 }
+ldppm_certified = { T = 19 }
+
+[[exp1.datasets.breast_cancer.points]]
+eps = 10
+ddppm = { ridge = 1, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 6 }
+ldppm = { T = 5, psi_steps = 24 }
+ldppm_certified = { T = 19 }
+
+[[exp1.datasets.breast_cancer.points]]
+eps = 20
+ddppm = { ridge = 0.5, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 6 }
+ldppm = { T = 7, psi_steps = 23 }
+ldppm_certified = { T = 4 }
+
+[[exp1.datasets.breast_cancer.points]]
+eps = 40
+ddppm = { ridge = 0.2, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 4, T = 6 }
+ldppm = { T = 9, psi_steps = 22 }
+ldppm_certified = { T = 4 }
+
+[[exp1.datasets.breast_cancer.points]]
+eps = 100
+ddppm = { ridge = 0.2, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 0.25, T = 7 }
+ldppm = { T = 8, psi_steps = 22 }
+ldppm_certified = { T = 8 }
+
+[exp1.datasets.wine]
+title = "Wine"
+panel = "d"
+file = "wine2_ddppm_vs_ldp"
+
+[[exp1.datasets.wine.points]]
+eps = 1
+ddppm = { ridge = 4, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 4 }
+ldppm = { T = 10, psi_steps = 23 }
+ldppm_certified = { T = 10 }
+
+[[exp1.datasets.wine.points]]
+eps = 2
+ddppm = { ridge = 4, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 6 }
+ldppm = { T = 10, psi_steps = 22 }
+ldppm_certified = { T = 10 }
+
+[[exp1.datasets.wine.points]]
+eps = 5
+ddppm = { ridge = 4, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 8 }
+ldppm = { T = 7, psi_steps = 21 }
+ldppm_certified = { T = 10 }
+
+[[exp1.datasets.wine.points]]
+eps = 10
+ddppm = { ridge = 2, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 8 }
+ldppm = { T = 6, psi_steps = 20 }
+ldppm_certified = { T = 7 }
+
+[[exp1.datasets.wine.points]]
+eps = 20
+ddppm = { ridge = 2, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 9 }
+ldppm = { T = 7, psi_steps = 19 }
+ldppm_certified = { T = 5 }
+
+[[exp1.datasets.wine.points]]
+eps = 40
+ddppm = { ridge = 2, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 10 }
+ldppm = { T = 10, psi_steps = 19 }
+ldppm_certified = { T = 6 }
+
+[[exp1.datasets.wine.points]]
+eps = 100
+ddppm = { ridge = 4, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1, T = 15 }
+ldppm = { T = 14, psi_steps = 18 }
+ldppm_certified = { T = 10 }
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Experiment 3 = Fig. 3: D-DP-PM's error and delta against the number of iterations at eps = 5, each dataset at its
+# Fig. 2 setting for eps = 5 (its [exp1] point at eps = 5, with T varied). At each T the error is the mean over the
+# reported draws and delta is the audit's worst over pair_seeds x reported_draws. The curves are drawn in the order of
+# the datasets below.
+# ---------------------------------------------------------------------------------------------------------------------
+[exp3]
+eps = 5
+delta_cap = 1e-5                  # only to count the audits over the cap (the figure plots delta itself)
+T = [2, 14]                       # plotted as iterations T - 1 = 1, ..., 13
+reported_draws = [1000, 1019]     # noise seeds of the errors and of the audits
+pair_seeds = [0, 19]              # the adjacent pairs (X, X') the audits use
+
+[exp3.datasets.diabetes]
+title = "Diabetes"
+ddppm = { ridge = 0.9, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 8 }
+
+[exp3.datasets.wine]
+title = "Wine"
+ddppm = { ridge = 4, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1 }
+
+[exp3.datasets.breast_cancer]
+title = "Breast Cancer"
+ddppm = { ridge = 2, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1 }
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Experiment 4 = Fig. 4: delta against T at eps = 10, for the same runs under three accountings: the transcript
+# certificate (D-DP-PM), per-iteration RDP composition and per-iteration basic composition, plus the transcript
+# certificate of a single curious agent and of two colluding agents. Each dataset is at its Fig. 2 setting for eps = 10
+# (its [exp1] point at eps = 10, with T varied). Each point is the worst over pair_seeds. None of these deltas depends
+# on the run's noise draw, only on the pair and T, so each is computed once per pair.
+# ---------------------------------------------------------------------------------------------------------------------
+[exp4]
+eps = 10
+gamma = 1e-6                      # added to RDP's and Basic's delta: the probability that a norm bound fails
+T = [2, 12]
+pair_seeds = [0, 19]              # the adjacent pairs (X, X')
+noise_seed = 1000                 # the run each pair's transcript model is built from (the deltas do not depend on it)
+legend_on = "wine"                # the paper draws the legend on the Wine panel only
+
+[exp4.datasets.breast_cancer]
+title = "Breast Cancer"
+file = "breast_cancer_eps10_accounting_linlin"
+ddppm = { ridge = 1, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1 }
+
+[exp4.datasets.wine]
+title = "Wine"
+file = "wine_eps10_accounting_linlin"
+ddppm = { ridge = 2, schedule = "cor(off=-0.2)", alpha_mult = 1, sigma_q_mult = 1 }
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Experiment 5 = Figs. 5-6 and Table III: a two-dimensional distance embedding from the top two eigenvectors under the
+# total budget (eps_total, delta_cap), split over the two passes by basic composition (each dataset's eps), each pass
+# at delta_cap / 2.
+#   D-DP-PM   pass 1; every agent deflates its real rows with eq. (22) and appends fresh ridge rows; pass 2. Both passes
+#             use pass 1's alpha, sigma_q and schedule source; pass 2's noise comes from the trial's seed +
+#             pass2_seed_offset. Each trial's audit: the worst pair in each pass, summed, within delta_cap.
+#   LDP-PM    the same two passes; psi = psi_cert(T, eps, delta_cap / 2) * psi_grid_factor^psi_steps in each pass.
+#   LDP       noise on every entry of X at the total budget.
+# Table III is each method's mean Procrustes error over the reported draws. Figs. 5-6 show, for each method, the trial
+# in shown_trials: its median-error trial. With 20 trials the median lies between the two middle trials, equally near
+# both, so shown_trials records which of the two the paper shows.
+# ---------------------------------------------------------------------------------------------------------------------
+[exp5]
+eps_total = 30
+delta_cap = 1e-5                  # the total; each pass gets delta_cap / 2
+reported_draws = [1000, 1019]     # the trials (noise seeds)
+pair_seeds = [0, 19]              # the adjacent pairs (X, X')
+pass2_seed_offset = 10000
+psi_grid_factor = 0.95
+
+[exp5.datasets.wine]
+title = "Wine"
+eps = [10, 20]                    # pass 1, pass 2
+ddppm_ridge = 1
+ddppm_pass1 = { schedule = "front(k=1.25)", T = 8 }
+ddppm_pass2 = { schedule = "front(k=3)", T = 7 }
+ldppm_pass1 = { T = 6, psi_steps = 20 }
+ldppm_pass2 = { T = 6, psi_steps = 20 }
+shown_trials = { ddppm = 1012, ldp = 1003, ldppm = 1005 }
+
+[exp5.datasets.breast_cancer]
+title = "Breast Cancer"
+eps = [15, 15]                    # pass 1, pass 2
+ddppm_ridge = 0.2
+ddppm_pass1 = { schedule = "front(k=2.05)", T = 5 }
+ddppm_pass2 = { schedule = "front(k=2.25)", T = 5 }
+ldppm_pass1 = { T = 7, psi_steps = 23 }
+ldppm_pass2 = { T = 5, psi_steps = 23 }
+shown_trials = { ddppm = 1012, ldp = 1005, ldppm = 1013 }
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Experiment 6 = Fig. 7: D-DP-PM run for `passes` eigenvectors one after the other, each pass at (eps, delta_cap), so
+# (passes * eps, passes * delta_cap) in total by basic composition. After each pass every agent deflates its real rows
+# with eq. (22) and appends fresh ridge rows. Pass l uses alpha^(l) = 1 / (lambda_l + 1e-3) and schedules built from
+# (lambda_{l+1} - front_offset) / lambda_l (lambda of X X^T with the ridge rows), pass 1's sigma_q, and noise from the
+# trial's seed + (l - 1) * seed_offset. Each trial's running delta total over passes 1..l (each pass's worst pair) must
+# stay within l * delta_cap. The figure draws each direction's mean error and the median mark of condition (98).
+# ---------------------------------------------------------------------------------------------------------------------
+[exp6]
+passes = 5
+eps = 20                          # each pass
+delta_cap = 1e-5                  # each pass
+ridge = 0.2
+reported_draws = [1000, 1019]     # the trials (noise seeds)
+pair_seeds = [0, 19]              # the adjacent pairs (X, X')
+seed_offset = 10000
+legend_on = "wine"                # the paper draws the legend on the Wine panel only
+mark_label = "Eq. 98"             # the dashed line's legend: the paper's number for the rank condition
+
+[exp6.datasets.breast_cancer]
+title = "Breast Cancer"
+pass_settings = [
+  { schedule = "boost(k=2,c=4)", T = 6 },
+  { schedule = "boost(k=1.5,c=3)", T = 5 },
+  { schedule = "front(k=4)", T = 4 },
+  { schedule = "front(k=2.25)", T = 5 },
+  { schedule = "front(k=3)", T = 4 },
+]
+
+[exp6.datasets.wine]
+title = "Wine"
+pass_settings = [
+  { schedule = "boost(k=2,c=3)", T = 7 },
+  { schedule = "front(k=1.5)", T = 6 },
+  { schedule = "front(k=3)", T = 5 },
+  { schedule = "boost(k=2,c=4)", T = 6 },
+  { schedule = "front(k=4)", T = 5 },
+]
